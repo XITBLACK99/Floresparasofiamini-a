@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para mi princesa Sofía ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #0d0211;
+            color: white;
+            overflow: hidden;
+            touch-action: none;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* --- CAPA DE SORPRESA --- */
+        #reveal-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            background: #0d0211;
+            cursor: pointer;
+        }
+
+        .rocket {
+            width: 5px;
+            height: 20px;
+            background: #fff;
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        #surprise-text {
+            position: absolute;
+            font-family: 'Dancing Script', cursive;
+            font-size: 3rem;
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(255, 117, 160, 0.8), 0 0 30px rgba(255, 117, 160, 0.5);
+            opacity: 0;
+            text-align: center;
+            z-index: 2001;
+        }
+
+        /* --- TARJETA PRINCIPAL --- */
+        .card {
+            text-align: center;
+            z-index: 10; 
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 40px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 40px rgba(255, 20, 147, 0.3);
+            width: 85%;
+            max-width: 380px;
+            opacity: 0;
+            display: none;
+            transition: opacity 1s;
+        }
+
+        @keyframes flotar {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .foto-borde {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            padding: 4px;
+            background: linear-gradient(45deg, #ff1493, #fff, #ff1493);
+            box-shadow: 0 0 25px rgba(255, 20, 147, 0.6);
+            position: relative;
+            z-index: 15;
+            cursor: pointer;
+        }
+
+        .foto-container { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; }
+        .foto-superior { width: 100%; height: 100%; object-fit: cover; }
+
+        .mensaje-escribir {
+            font-size: 1.1rem;
+            color: #ffb6c1;
+            margin-top: 15px;
+            min-height: 3rem; /* Espacio para dos líneas si es necesario */
+        }
+
+        .particula {
+            position: absolute;
+            pointer-events: none;
+            z-index: 5000;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="miMusica" src="musica.mp3" preload="auto"></audio>
+
+    <div id="reveal-container">
+        <div class="rocket" id="rocket"></div>
+        <div id="surprise-text">TE TENGO UNA SORPRESA 💗</div>
+        <p id="instruccion" style="position: absolute; bottom: 20%; font-size: 0.7rem; letter-spacing: 2px; opacity: 0.6;">TOCA PARA COMENZAR</p>
+    </div>
+
+    <div class="card" id="mainCard">
+        <div class="foto-borde" id="btnExplosion">
+            <div class="foto-container">
+                <img src="Mi_princesa.jpg" alt="Sofía" class="foto-superior" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1144/1144760.png'">
+            </div>
+        </div>
+        <h1 style="font-family: 'Dancing Script'; font-size: 2.8rem; margin:0;">Flaca, vos sos hermosa</h1>
+        <div class="mensaje-escribir" id="maquina"></div>
+        <p style="font-size: 0.5rem; letter-spacing: 2px; margin-top: 20px; opacity: 0.4;">DESLIZA POR LA PANTALLA</p>
+    </div>
+
+    <script>
+        const revealContainer = document.getElementById('reveal-container');
+        const mainCard = document.getElementById('mainCard');
+        const musica = document.getElementById('miMusica');
+        const maquina = document.getElementById('maquina');
+        let cardActiva = false;
+
+        // Lista de frases para Sofía
+        const frases = [
+            "Mi lugar favorito es a tu lado ❤️",
+            "Sos lo mejor que me pasó 😍",
+            "Sos mi reina 👑",
+            "Te amo muchísimo, Sofía 💖"
+        ];
+        let fIdx = 0, cIdx = 0;
+        let isBorrar = false;
+
+        function gestionarTexto() {
+            const fraseActual = frases[fIdx];
+            
+            if (!isBorrar) {
+                maquina.innerHTML = fraseActual.substring(0, cIdx + 1);
+                cIdx++;
+                if (cIdx === fraseActual.length) {
+                    isBorrar = true;
+                    setTimeout(gestionarTexto, 2000); // Pausa al terminar de escribir
+                } else {
+                    setTimeout(gestionarTexto, 100);
+                }
+            } else {
+                maquina.innerHTML = fraseActual.substring(0, cIdx - 1);
+                cIdx--;
+                if (cIdx === 0) {
+                    isBorrar = false;
+                    fIdx = (fIdx + 1) % frases.length;
+                    setTimeout(gestionarTexto, 500);
+                } else {
+                    setTimeout(gestionarTexto, 50);
+                }
+            }
+        }
+
+        function spawn(x, y, isExplosion = false) {
+            const p = document.createElement('div');
+            p.className = 'particula';
+            const items = ['❤️', '💖', '🌸', '🌹', '👑', '✨'];
+            p.innerHTML = items[Math.floor(Math.random() * items.length)];
+            p.style.left = x + 'px';
+            p.style.top = y + 'px';
+            p.style.fontSize = isExplosion ? (Math.random() * 2.5 + 1.5) + 'rem' : (Math.random() * 1.2 + 0.8) + 'rem';
+            document.body.appendChild(p);
+
+            const destX = (Math.random() - 0.5) * (isExplosion ? 500 : 200);
+            const destY = isExplosion ? (Math.random() - 0.5) * 500 : -window.innerHeight - 100;
+
+            p.animate([
+                { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
+                { transform: `translate(${destX}px, ${destY}px) rotate(360deg)`, opacity: 0 }
+            ], {
+                duration: isExplosion ? 1500 : 4000,
+                easing: isExplosion ? 'ease-out' : 'linear'
+            }).onfinish = () => p.remove();
+        }
+
+        revealContainer.onclick = () => {
+            musica.play().catch(() => {});
+            document.getElementById('instruccion').style.display = 'none';
+            const rocket = document.getElementById('rocket');
+            rocket.style.opacity = '1';
+            
+            rocket.animate([
+                { transform: 'translateY(40vh)', opacity: 1 },
+                { transform: 'translateY(-10vh)', opacity: 0 }
+            ], { duration: 1000, easing: 'ease-out' });
+
+            setTimeout(() => {
+                for(let j=0; j<70; j++) spawn(window.innerWidth/2, window.innerHeight/3, true);
+                document.getElementById('surprise-text').style.opacity = '1';
+
+                setTimeout(() => {
+                    revealContainer.style.opacity = '0';
+                    setTimeout(() => {
+                        revealContainer.style.display = 'none';
+                        mainCard.style.display = 'block';
+                        setTimeout(() => { 
+                            mainCard.style.opacity = '1'; 
+                            mainCard.style.animation = 'flotar 4s ease-in-out infinite';
+                            cardActiva = true;
+                            gestionarTexto(); // Inicia el ciclo de frases
+                            setInterval(() => spawn(Math.random() * window.innerWidth, window.innerHeight + 10), 300);
+                        }, 100);
+                    }, 1000);
+                }, 2000);
+            }, 900);
+        };
+
+        window.addEventListener('touchmove', (e) => {
+            if(cardActiva) spawn(e.touches[0].clientX, e.touches[0].clientY);
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if(cardActiva) spawn(e.clientX, e.clientY);
+        });
+
+        document.getElementById('btnExplosion').onclick = (e) => {
+            for(let j=0; j<40; j++) spawn(e.clientX, e.clientY, true);
+        };
+    </script>
+</body>
+</html>
